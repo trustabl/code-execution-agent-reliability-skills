@@ -45,7 +45,8 @@ code-execution package uses. A binary that does not match is never run.
 - `forge(target, options?)`: generate the skill for a repository directory.
   Options: `outputPath` (write it there, inside the repository; an existing
   file is replaced only if Forge generated it), `policy` (SDK categories to
-  add), `lang` (languages to add). Resolves to `skill`, `sdks`, `stamp`,
+  add), `lang` (languages to add), `rulesRef` (rules tag; defaults to
+  `RULES_REF`, the pinned release). Resolves to `skill`, `sdks`, `stamp`,
   `written` and `note`.
 - `parseStamp(content)`: the Forge stamp in a `SKILL.md`, or `null` when Forge
   did not generate it.

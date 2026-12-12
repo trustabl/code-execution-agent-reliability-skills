@@ -5,7 +5,7 @@ import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { SKILL_DESTINATION, forge, parseStamp, version } from "../index.js";
+import { RULES_REF, SKILL_DESTINATION, forge, parseStamp, version } from "../index.js";
 import { resolveOutputPath, writeSkill } from "../lib/output.js";
 
 const fixture = path.join(path.dirname(fileURLToPath(import.meta.url)), "fixture");
@@ -45,6 +45,7 @@ test("generates a skill end to end", { timeout: 300_000 }, async () => {
   try {
     const r = await forge(dir, { outputPath: SKILL_DESTINATION });
     assert.ok(r.stamp, "the skill carries a Forge stamp");
+    assert.match(r.stamp.rules ?? "", /^[0-9a-f]{40}$/, `built from rules ${RULES_REF}`);
     assert.ok(r.sdks.length >= 1, `expected a detected SDK, got ${JSON.stringify(r.sdks)}`);
     assert.equal(fs.readFileSync(r.written, "utf8"), r.skill);
     // Regenerating replaces the file Forge wrote.

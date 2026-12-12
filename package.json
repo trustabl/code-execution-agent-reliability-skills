@@ -1,6 +1,6 @@
 {
   "name": "@trustabl/code-execution-agent-reliability-skills",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Trustabl Forge as plain functions for agents that write and run code in a sandbox: generate a pre-coding reliability skill for a repository",
   "type": "module",
   "main": "index.js",
