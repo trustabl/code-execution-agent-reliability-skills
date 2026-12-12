@@ -11,8 +11,8 @@ It is a separate plugin from Trustabl's MCP-server plugins and sits alongside th
 ## What it does on your machine
 
 - **Installs and downloads nothing by itself.** You install the package and the pinned binary once with the One-time setup below; the skill only checks they are there.
-- **Rules are fetched** from [trustabl/agent-reliability-rules](https://github.com/trustabl/agent-reliability-rules) when the skill is generated.
-- **It writes one file** only when asked, inside your repository, and only replaces a file Forge generated.
+- **Rules come from a pinned release** of [trustabl/agent-reliability-rules](https://github.com/trustabl/agent-reliability-rules) (tag v0.10.0, fixed in the package), so the generated skill does not change after review.
+- **It writes one file only after you say yes**: the skill shows a preview first. The file goes inside your repository (`.claude/skills/trustabl-pre-coding/SKILL.md`), and Forge only ever replaces a file it generated itself.
 - **Everything runs locally.** No account, no API key, no source code upload, and no model in the analysis.
 
 The plugin ships no scripts, hooks or MCP servers: only the skill (Markdown) and a logo.
@@ -22,7 +22,7 @@ The plugin ships no scripts, hooks or MCP servers: only the skill (Markdown) and
 The plugin itself never installs, downloads or runs anything it did not ship with. Before the first use, run this once
 in a terminal (Git Bash on Windows), in the project or sandbox where the agent will run its scripts. It does two things:
 
-1. Installs the npm package [`@trustabl/code-execution-agent-reliability-skills`](https://www.npmjs.com/package/@trustabl/code-execution-agent-reliability-skills) at the pinned version 0.1.0, from the
+1. Installs the npm package [`@trustabl/code-execution-agent-reliability-skills`](https://www.npmjs.com/package/@trustabl/code-execution-agent-reliability-skills) at the pinned version 0.1.1, from the
    npm registry (npmjs.com).
 2. Downloads the `trustabl` CLI 0.1.16 from [github.com/trustabl/agent-reliability-analyzer](https://github.com/trustabl/agent-reliability-analyzer/releases/tag/v0.1.16),
    checks it against the SHA-256 pinned below (a mismatch installs nothing) and puts it in
@@ -32,7 +32,7 @@ in a terminal (Git Bash on Windows), in the project or sandbox where the agent w
 It needs Node 20+, `npm`, `curl`, `tar` or `unzip`, and `sha256sum` or `shasum`.
 
 ```bash
-npm install @trustabl/code-execution-agent-reliability-skills@0.1.0
+npm install @trustabl/code-execution-agent-reliability-skills@0.1.1
 V=0.1.16; D="$HOME/.trustabl-code-execution/analyzer/v$V"
 case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) OS=windows; EXT=zip ;; Darwin) OS=darwin; EXT=tar.gz ;; *) OS=linux; EXT=tar.gz ;; esac
 case "$(uname -m)" in arm64|aarch64) ARCH=arm64 ;; *) ARCH=amd64 ;; esac; [ "$OS" = windows ] && ARCH=amd64

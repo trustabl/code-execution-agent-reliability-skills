@@ -14,6 +14,8 @@ export { ensureTrustabl, parseStamp };
 
 /** Where coding agents look for the skill. */
 export const SKILL_DESTINATION = ".claude/skills/trustabl-pre-coding/SKILL.md";
+/** The agent-reliability-rules tag the skill is built from, so its content is fixed for this release. */
+export const RULES_REF = "v0.10.0";
 const TIMEOUT_MS = 120_000;
 const clean = (values) => (values ?? []).map((v) => v.trim()).filter(Boolean);
 
@@ -27,16 +29,18 @@ function run(bin, args) {
 }
 
 /**
- * Generate the skill for a repository. Writes a file only when outputPath is
+ * Generate the skill for a repository, from the rules pinned at RULES_REF unless
+ * rulesRef names another tag. Writes a file only when outputPath is
  * given (inside the repository; an existing file is replaced only if Forge
  * generated it).
  */
-export async function forge(target, { policy, lang, outputPath } = {}) {
+export async function forge(target, { policy, lang, outputPath, rulesRef = RULES_REF } = {}) {
   if (typeof target !== "string" || !target) throw new Error("forge(target): pass the repository directory");
   const dir = path.resolve(target);
   const args = ["forge", dir];
   if (clean(policy).length) args.push("--policy", clean(policy).join(","));
   if (clean(lang).length) args.push("--lang", clean(lang).join(","));
+  if (rulesRef?.trim()) args.push("--rules-ref", rulesRef.trim());
 
   const r = run(await ensureTrustabl(), args);
   if (r.status === 1 && /no SDKs detected/.test(r.stderr)) {

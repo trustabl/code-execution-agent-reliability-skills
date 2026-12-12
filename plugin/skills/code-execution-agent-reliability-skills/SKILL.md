@@ -8,15 +8,18 @@ description: Generate a pre-coding reliability skill for a repository with Trust
 Forge reads a repository's dependency manifests (`package.json`,
 `pyproject.toml`, `requirements.txt`, `go.mod` and others), finds the agent SDKs
 it uses, and builds a `SKILL.md` from Trustabl's detection rules for exactly
-those SDKs. The skill is tens of kilobytes. Write it to disk, then show the
-user what was installed: the destination path and the sections it covers, and
-tell them they can open that file to read it in full. Print a summary, not the
-whole body — but never leave the install silent.
+those SDKs. The rules come from a fixed release of Trustabl's public rules
+(`RULES_REF`, pinned in the package), so the content does not change after
+review. The skill is tens of kilobytes: print a summary, not the whole body.
+
+**Never write a file without asking.** Generate a preview first, show the user
+the destination path, the SDKs and the sections, and write it only after they
+say yes.
 
 ## Before you start
 
 This skill never installs or downloads anything. The user installs the npm package
-(pinned at 0.1.0) and the `trustabl` CLI 0.1.16 once, with the checksum-pinned
+(pinned at 0.1.1) and the `trustabl` CLI 0.1.16 once, with the checksum-pinned
 "One-time setup" steps in the plugin README: https://github.com/trustabl/code-execution-agent-reliability-skills/tree/main/plugin#one-time-setup
 
 Check both are there:
@@ -35,8 +38,9 @@ Do not run `npm install` or download the binary yourself. In the reference image
 ```js
 import { forge, SKILL_DESTINATION } from "@trustabl/code-execution-agent-reliability-skills";
 
+const preview = await forge(".");                        // writes nothing
+// ...show the preview, ask the user, and only after a yes:
 const r = await forge(".", { outputPath: SKILL_DESTINATION });
-console.log(`Skill for ${r.sdks.join(", ")} written to ${r.written}`);
 ```
 
 `forge(target, options)` options:
@@ -47,28 +51,30 @@ console.log(`Skill for ${r.sdks.join(", ")} written to ${r.written}`);
 - `policy`: SDK categories to add when one is not declared in a manifest, e.g.
   `["mcp"]`.
 - `lang`: languages to add (`python`, `typescript`, `go`).
+- `rulesRef`: the rules tag to build from. Defaults to `RULES_REF`; leave it.
 
 The result has `skill` (the content), `sdks`, `stamp`, `written` and `note`.
 
 ## Patterns
 
-Write it and show the user what was installed (path, SDKs, sections, and where
-to read it in full):
-
-```js
-const r = await forge(".", { outputPath: SKILL_DESTINATION });
-console.log(`Installed Trustabl reliability skill -> ${r.written}`);
-console.log(`Covers SDKs: ${r.sdks.join(", ")}`);
-console.log("Sections:\n" + r.skill.split("\n").filter((l) => l.startsWith("## ")).join("\n"));
-console.log(`Open ${r.written} to read the full skill before building.`);
-```
-
-Preview without writing (omit `outputPath`) to show the content first:
+Step 1, preview (writes nothing). Show this to the user and ask whether to save
+it to `.claude/skills/trustabl-pre-coding/SKILL.md`:
 
 ```js
 const r = await forge(".");
-console.log(r.skill.split("\n").filter((l) => l.startsWith("## ")).join("\n"));
+console.log(`Would save to: ${SKILL_DESTINATION}`);
+console.log(`Covers SDKs: ${r.sdks.join(", ")}`);
+console.log("Sections:\n" + r.skill.split("\n").filter((l) => l.startsWith("## ")).join("\n"));
 ```
+
+Step 2, only after the user says yes, write it and say where it went:
+
+```js
+const r = await forge(".", { outputPath: SKILL_DESTINATION });
+console.log(`Saved -> ${r.written}. Open it to read the full skill.`);
+```
+
+If they say no, write nothing. They can still read the preview.
 
 ## Notes
 
@@ -76,6 +82,6 @@ console.log(r.skill.split("\n").filter((l) => l.startsWith("## ")).join("\n"));
   (for example declared only in a subfolder's manifest), call it again with
   `policy` naming it.
 - Regenerate when dependencies change: the skill follows the SDKs in the
-  manifests and Trustabl's current rules.
+  manifests and the pinned rules release.
 - After writing code, check it with the Trustabl Agent Reliability Analyzer
   (`@trustabl/code-execution-agent-reliability-analyzer`).
